@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <!-- 适配手机屏幕 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Emoji 雨</title>
+    <style>
+        /* 让Canvas充满整个屏幕，无滚动条 */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000; /* 黑色背景，突出emoji */
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- 绘图容器 -->
+    <canvas id="emojiCanvas"></canvas>
+
+    <script>
+        // 获取Canvas元素并设置尺寸（适应手机屏幕）
+        const canvas = document.getElementById('emojiCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 动态设置Canvas尺寸为屏幕大小
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas); // 屏幕旋转时重新调整
+
+        // emoji列表（可自定义添加更多）
+        const emojiList = ['😀', '😂', '❤️', '🎉', '🥰', '😎', '🤔', '🤣', '🌟', '😜', '😍', '👍', '👏'];
+        
+        // 存储所有下落的emoji对象
+        let emojis = [];
+
+        // 随机生成一个emoji的属性（位置、速度、大小等）
+        function createEmoji() {
+            return {
+                text: emojiList[Math.floor(Math.random() * emojiList.length)], // 随机emoji
+                x: Math.random() * canvas.width, // 随机X坐标（屏幕内）
+                y: -30, // 初始Y坐标（屏幕顶部外）
+                size: Math.random() * 20 + 20, // 大小（20-40px）
+                speed: Math.random() * 3 + 2, // 下落速度（2-5px/帧）
+                opacity: Math.random() * 0.8 + 0.2 // 透明度（0.2-1）
+            };
+        }
+
+        // 动画循环（每帧更新并绘制emoji）
+        function animate() {
+            // 清空画布（黑色背景）
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; // 半透明黑色，制造拖影效果
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 随机生成新emoji（控制密度）
+            if (Math.random() < 0.15) { // 15%的概率生成新emoji，值越大密度越高
+                emojis.push(createEmoji());
+            }
+
+            // 更新并绘制所有emoji
+            emojis.forEach((emoji, index) => {
+                // 移动emoji（Y坐标增加，即下落）
+                emoji.y += emoji.speed;
+
+                // 设置字体和样式
+                ctx.font = `${emoji.size}px Arial`;
+                ctx.fillStyle = `rgba(255, 255, 255, ${emoji.opacity})`; // 白色emoji（保留自身颜色）
+                ctx.textAlign = 'center';
+
+                // 绘制emoji
+                ctx.fillText(emoji.text, emoji.x, emoji.y);
+
+                // 移除超出屏幕的emoji（避免内存占用）
+                if (emoji.y > canvas.height + 30) {
+                    emojis.splice(index, 1);
+                }
+            });
+
+            // 循环调用动画（浏览器自动优化帧率）
+            requestAnimationFrame(animate);
+        }
+
+        // 启动动画
+        animate();
+    </script>
+</body>
+</html>
